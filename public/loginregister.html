@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="hu">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bejelentkezés / Regisztráció</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f0f0;
+            margin: 0;
+        }
+
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 300px;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 8px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+
+        .error {
+            color: red;
+            font-size: 12px;
+        }
+
+        .form-container {
+            display: none;
+        }
+
+        .form-container.active {
+            display: block;
+        }
+
+        .form-buttons {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .form-buttons button {
+            width: 48%;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+        }
+
+        button[type="submit"] {
+            background-color: white;
+            color: black;
+        }
+
+        button[type="button"] {
+            background-color: white;
+            color: black;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Bejelentkezés / Regisztráció</h2>
+
+        <div id="login-form" class="form-container active">
+            <form id="login" onsubmit="return handleLogin(event)">
+                <input type="email" id="login-email" placeholder="Email cím" required>
+                <input type="password" id="login-password" placeholder="Jelszó" required>
+                <p id="login-error" class="error"></p>
+                <button type="submit">Bejelentkezés</button>
+            </form>
+            <div class="form-buttons">
+                <button type="button" onclick="toggleForm('register')">Regisztráció</button>
+            </div>
+        </div>
+
+        <div id="register-form" class="form-container">
+            <form id="register" onsubmit="return handleRegister(event)">
+                <input type="username" id="register-username" placeholder="Fehasználónév" required>
+                <input type="email" id="register-email" placeholder="Email cím" required>
+                <input type="password" id="register-password" placeholder="Jelszó" required>
+                <input type="password" id="register-password-confirm" placeholder="Jelszó megerősítése" required>
+                <p id="register-error" class="error"></p>
+                <button type="submit">Regisztráció</button>
+            </form>
+            <div class="form-buttons">
+                <button type="button" onclick="toggleForm('login')">Bejelentkezés</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleForm(formType) {
+            document.getElementById('login-form').classList.toggle('active', formType === 'login');
+            document.getElementById('register-form').classList.toggle('active', formType === 'register');
+            document.getElementById('login-error').innerText = '';
+            document.getElementById('register-error').innerText = '';
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
+            const errorMessage = document.getElementById('login-error');
+
+            if (!emailRegex.test(email)) {
+                errorMessage.innerText = 'Kérlek, érvényes email címet adj meg!';
+                return false;
+            }
+
+            if (password.length < 6) {
+                errorMessage.innerText = 'A jelszónak legalább 6 karakter hosszúnak kell lennie!';
+                return false;
+            }
+
+
+            //alert('Bejelentkezve!');
+
+            window.location.href = "/movielist.html"; 
+            return true;
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('register-username').value;
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const passwordConfirm = document.getElementById('register-password-confirm').value;
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
+            const errorMessage = document.getElementById('register-error');
+
+            if (!emailRegex.test(email)) {
+                errorMessage.innerText = 'Kérlek, érvényes email címet adj meg!';
+                return false;
+            }
+
+            if (password.length < 6) {
+                errorMessage.innerText = 'A jelszónak legalább 6 karakter hosszúnak kell lennie!';
+                return false;
+            }
+
+            if (password !== passwordConfirm) {
+                errorMessage.innerText = 'A két jelszó nem egyezik!';
+                return false;
+            }
+
+            fetch('/api/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    username,
+                    email,
+                    password_hash: password,
+                    role: "user"
+                })
+            });
+
+            alert('Sikeres regisztráció!');
+            return true;
+        }
+    </script>
+
+</body>
+
+</html>
